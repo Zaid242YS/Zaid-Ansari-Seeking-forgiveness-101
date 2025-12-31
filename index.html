@@ -1,0 +1,545 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astaghfirullah Counter - Istighfar Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a5f4a 0%, #2d8b6f 50%, #1a5f4a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            direction: rtl;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: linear-gradient(90deg, #d4af37, #f4e5c3, #d4af37);
+        }
+
+        .bismillah {
+            text-align: center;
+            font-size: 32px;
+            color: #1a5f4a;
+            margin-bottom: 30px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #1a5f4a;
+            font-size: 28px;
+            margin-bottom: 10px;
+            direction: rtl;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+            direction: ltr;
+            text-align: center;
+        }
+
+        .counter-display {
+            background: linear-gradient(135deg, #2d8b6f, #1a5f4a);
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(26, 95, 74, 0.3);
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+
+        .counter-display:active {
+            transform: scale(0.98);
+        }
+
+        .counter-number {
+            font-size: 72px;
+            color: #d4af37;
+            font-weight: bold;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+        }
+
+        .counter-label {
+            color: white;
+            font-size: 20px;
+            direction: rtl;
+        }
+
+        .tap-hint {
+            color: #f4e5c3;
+            font-size: 14px;
+            margin-top: 10px;
+            direction: ltr;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        .reset-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+            text-align: center;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .manual-btn {
+            background: linear-gradient(135deg, #d4af37, #b8941f);
+            color: white;
+            font-size: 20px;
+        }
+
+        .manual-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #2d8b6f, #1a5f4a);
+            color: white;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 95, 74, 0.4);
+        }
+
+        .start-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .stop-btn {
+            background: #c9302c;
+            color: white;
+        }
+
+        .stop-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(201, 48, 44, 0.4);
+        }
+
+        .reset-btn {
+            background: #f0ad4e;
+            color: white;
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(240, 173, 78, 0.4);
+        }
+
+        .status {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            direction: ltr;
+        }
+
+        .status.listening {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.stopped {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status.manual {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .permission-help {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            display: none;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .permission-help.show {
+            display: block;
+        }
+
+        .permission-help h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .permission-help ul {
+            margin-left: 20px;
+        }
+
+        .permission-help li {
+            margin-bottom: 5px;
+        }
+
+        .benefits {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            border-left: 5px solid #d4af37;
+        }
+
+        .benefits h2 {
+            color: #1a5f4a;
+            margin-bottom: 15px;
+            font-size: 22px;
+            direction: rtl;
+        }
+
+        .benefit-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            direction: ltr;
+            text-align: left;
+        }
+
+        .benefit-item strong {
+            color: #2d8b6f;
+        }
+
+        .reference {
+            font-size: 14px;
+            color: #666;
+            font-style: italic;
+            margin-top: 5px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+            color: #666;
+            direction: ltr;
+        }
+
+        .footer strong {
+            color: #1a5f4a;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .bismillah {
+                font-size: 24px;
+            }
+            
+            .counter-number {
+                font-size: 48px;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+        
+        <div class="header">
+            <h1>عداد الاستغفار الله</h1>
+            <p>Astaghfirullah Voice Counter</p>
+        </div>
+
+        <div class="counter-display" onclick="incrementCounter()" title="Click or tap to count">
+            <div class="counter-number" id="counter">0</div>
+            <div class="counter-label">مرات الاستغفار الله</div>
+            <div class="tap-hint">👆 Tap here to count manually</div>
+        </div>
+
+        <div class="status manual" id="status">Ready - Use manual counting or voice</div>
+
+        <div class="permission-help" id="permissionHelp">
+            <h3>🎤 To Enable Voice Recognition:</h3>
+            <ul>
+                <li>Click the microphone icon in your browser's address bar</li>
+                <li>Select "Allow" when prompted for microphone access</li>
+                <li>Make sure you're using Chrome, Edge, or Safari</li>
+                <li>If on mobile, check your browser's app permissions in device settings</li>
+            </ul>
+            <p><strong>For now, you can use manual counting by tapping the counter above!</strong></p>
+        </div>
+
+        <div class="controls">
+            <div class="controls-row">
+                <button class="manual-btn" onclick="incrementCounter()">➕ Count One</button>
+                <button class="start-btn" id="startBtn" onclick="startListening()">🎤 Voice Mode</button>
+                <button class="stop-btn" id="stopBtn" onclick="stopListening()" disabled>⏹ Stop Voice</button>
+            </div>
+            <div class="reset-section">
+                <button class="reset-btn" onclick="resetCounter()">🔄 Reset Counter</button>
+            </div>
+        </div>
+
+        <div class="benefits">
+            <h2>فضل الاستغفار الله من السنة النبوية</h2>
+            
+            <div class="benefit-item">
+                <strong>Relief from Distress and Provision:</strong> The Prophet Muhammad (peace be upon him) said: "Whoever persists in seeking forgiveness, Allah will grant him relief from every worry, a way out from every hardship, and provide for him from sources he never expected."
+                <div class="reference">Reference: Sunan Abu Dawud, Book 8, Hadith 1518 (Hasan)</div>
+            </div>
+
+            <div class="benefit-item">
+                <strong>Rain and Blessings:</strong> Allah says in the Quran: "And said, 'Ask forgiveness of your Lord. Indeed, He is ever a Perpetual Forgiver. He will send [rain from] the sky upon you in [continuing] showers. And give you increase in wealth and children and provide for you gardens and provide for you rivers.'"
+                <div class="reference">Reference: Surah Nuh (71:10-12)</div>
+            </div>
+
+            <div class="benefit-item">
+                <strong>Strength and Good Living:</strong> Allah says: "And O my people, ask forgiveness of your Lord and then repent to Him. He will send [rain from] the sky upon you in showers and increase you in strength [added] to your strength."
+                <div class="reference">Reference: Surah Hud (11:52)</div>
+            </div>
+
+            <div class="benefit-item">
+                <strong>Continuous Remembrance:</strong> The Prophet (peace be upon him) said: "The best of asking for forgiveness is to say: 'O Allah, You are my Lord, none has the right to be worshipped except You. You created me and I am Your servant. I abide by Your covenant and promise as best I can. I seek refuge in You from the evil of what I have done. I acknowledge Your favors upon me and I acknowledge my sins, so forgive me, for verily none can forgive sins except You.'" (Sayyid al-Istighfar)
+                <div class="reference">Reference: Sahih al-Bukhari, Book 80, Hadith 6306</div>
+            </div>
+
+            <div class="benefit-item">
+                <strong>The Excellence of Regular Practice:</strong> The Prophet Muhammad (peace be upon him) said: "By Allah! I seek forgiveness from Allah and repent to Him more than seventy times a day."
+                <div class="reference">Reference: Sahih al-Bukhari, Book 80, Hadith 6307</div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <strong>Compiled by:</strong> Zaid Adib Ansari<br>
+            <strong>The Balanced Middle Path Academy, LLC</strong><br>
+            <em>Integrating authentic Islamic knowledge with modern technology</em>
+        </div>
+    </div>
+
+    <script>
+        let recognition;
+        let counter = 0;
+        let isListening = false;
+        let voiceAvailable = false;
+
+        // Check if browser supports Speech Recognition
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'ar-SA';
+            
+            recognition.onresult = function(event) {
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript.toLowerCase();
+                    
+                    if (transcript.includes('استغفر الله') || 
+                        transcript.includes('استغفر') ||
+                        transcript.includes('astaghfir') || 
+                        transcript.includes('astagh')) {
+                        
+                        if (event.results[i].isFinal) {
+                            counter++;
+                            updateDisplay();
+                            flashCounter();
+                        }
+                    }
+                }
+            };
+            
+            recognition.onerror = function(event) {
+                console.error('Speech recognition error:', event.error);
+                
+                if (event.error === 'not-allowed') {
+                    updateStatus('Microphone access blocked. Using manual mode.', false);
+                    document.getElementById('permissionHelp').classList.add('show');
+                    stopListening();
+                } else if (event.error === 'no-speech') {
+                    return;
+                } else {
+                    updateStatus('Voice error: ' + event.error + '. Using manual mode.', false);
+                }
+            };
+            
+            recognition.onend = function() {
+                if (isListening) {
+                    try {
+                        recognition.start();
+                    } catch(e) {
+                        stopListening();
+                    }
+                }
+            };
+
+            voiceAvailable = true;
+        } else {
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('startBtn').textContent = '❌ Voice Not Supported';
+            updateStatus('Voice not supported. Use manual counting.', false);
+        }
+
+        function incrementCounter() {
+            counter++;
+            updateDisplay();
+            flashCounter();
+        }
+
+        function startListening() {
+            if (!recognition) return;
+            
+            try {
+                isListening = true;
+                recognition.start();
+                document.getElementById('startBtn').disabled = true;
+                document.getElementById('stopBtn').disabled = false;
+                updateStatus('🎤 Listening... Say "Astaghfirullah"', true);
+                document.getElementById('permissionHelp').classList.remove('show');
+            } catch(e) {
+                console.error('Could not start recognition:', e);
+                updateStatus('Could not start voice. Check microphone permissions.', false);
+                document.getElementById('permissionHelp').classList.add('show');
+                isListening = false;
+            }
+        }
+
+        function stopListening() {
+            if (!recognition) return;
+            
+            isListening = false;
+            try {
+                recognition.stop();
+            } catch(e) {
+                console.error('Error stopping recognition:', e);
+            }
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+            updateStatus('Manual mode active', false);
+        }
+
+        function resetCounter() {
+            if (confirm('Are you sure you want to reset the counter to 0?')) {
+                counter = 0;
+                updateDisplay();
+                updateStatus('Counter reset to 0', false);
+                
+                // Visual feedback
+                const counterEl = document.querySelector('.counter-display');
+                counterEl.style.background = 'linear-gradient(135deg, #f0ad4e, #ec971f)';
+                setTimeout(() => {
+                    counterEl.style.background = 'linear-gradient(135deg, #2d8b6f, #1a5f4a)';
+                }, 300);
+            }
+        }
+
+        function updateDisplay() {
+            document.getElementById('counter').textContent = counter;
+        }
+
+        function flashCounter() {
+            const counterEl = document.querySelector('.counter-display');
+            counterEl.style.transform = 'scale(1.05)';
+            setTimeout(() => {
+                counterEl.style.transform = 'scale(1)';
+            }, 150);
+        }
+
+        function updateStatus(message, listening) {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            if (listening) {
+                statusEl.className = 'status listening';
+            } else if (message.includes('Manual') || message.includes('Ready')) {
+                statusEl.className = 'status manual';
+            } else {
+                statusEl.className = 'status stopped';
+            }
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', function(e) {
+            if (e.code === 'Space' || e.code === 'Enter') {
+                e.preventDefault();
+                incrementCounter();
+            }
+        });
+    </script>
+</body>
+</html>
